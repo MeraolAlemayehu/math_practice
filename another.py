@@ -1,5 +1,3 @@
-x = 0
-
-while x <= 5:
-    print(x)
-    x += 1
+for i in  range(1,50):
+    if i&2!=0:
+        print(i)
