@@ -1,4 +1,7 @@
-fruits = {"apple", "mango", "papaya", "pineapple", "cherry"}
+set1 = {"a", "b", "c"}
+set2 = {1, 2, 3}
+set3 = {"John", "Elena"}
+set4 = {"apple", "bananas", "cherry"}
 
-print(fruits)
-print(type(fruits))
+myset = set1.union(set2, set3, set4)
+print(myset)
