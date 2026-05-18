@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Productivity Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span style="font-size: 1.5rem;">📊</span>
+            <h2>Productive</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard.dashboard') }}" class="nav-item active">
+                <span>📈</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('tasks.tasks_list') }}" class="nav-item">
+                <span>📋</span>
+                <span>Tasks</span>
+            </a>
+            <a href="{{ url_for('schedule.view_schedule') }}" class="nav-item">
+                <span>📅</span>
+                <span>Schedule</span>
+            </a>
+            <a href="{{ url_for('flashcards.flashcards_index') }}" class="nav-item">
+                <span>🎓</span>
+                <span>Flashcards</span>
+            </a>
+            <a href="{{ url_for('thesis.thesis_dashboard') }}" class="nav-item">
+                <span>📚</span>
+                <span>Thesis</span>
+            </a>
+            <a href="{{ url_for('analytics.analytics_dashboard') }}" class="nav-item">
+                <span>📊</span>
+                <span>Analytics</span>
+            </a>
+        </nav>
+
+        <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <div class="card">
+                <h4>Today's Focus</h4>
+                <p style="margin: 0;" class="text-muted">Get things done</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Quick task input (footer) -->
+    <div style="position: fixed; bottom: 2rem; left: 310px; right: 2rem; z-index: 100;">
+        <div class="card" style="display: flex; gap: 1rem;">
+            <input 
+                type="text" 
+                id="quick-task-input" 
+                placeholder="Quick task... (use @category #priority)" 
+                style="flex: 1;"
+            >
+            <button class="btn btn-primary" onclick="QuickInput.submit()">Add</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

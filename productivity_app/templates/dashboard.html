@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Productivity App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="flex-between mb-lg" style="margin-bottom: 3rem;">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="text-muted">Welcome back! Here's your progress today.</p>
+        </div>
+        <div class="flex gap-md">
+            <button class="btn btn-primary">📊 Weekly Report</button>
+            <button class="btn btn-secondary">⚙️ Settings</button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stat-grid mb-lg">
+        <div class="stat-card">
+            <div class="stat-label">🔥 Streak</div>
+            <div class="stat-value">{{ streak_days }}</div>
+            <p class="text-muted mb-md">days</p>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">✅ Tasks Today</div>
+            <div class="stat-value">{{ tasks_completed_today }}</div>
+            <p class="text-muted mb-md">completed</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">📚 Thesis Progress</div>
+            <div class="stat-value">{{ "%.0f"|format(thesis_progress) }}%</div>
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ thesis_progress }}%;"></div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">🎓 Cards Due</div>
+            <div class="stat-value">{{ due_flashcards }}</div>
+            <p class="text-muted mb-md">flashcards</p>
+        </div>
+    </div>
+
+    <!-- Weekly Hours Breakdown -->
+    <div class="grid grid-2 mb-lg">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📖 Weekly Study Hours</div>
+                <a href="{{ url_for('analytics.analytics_dashboard') }}" class="text-primary">View Analytics →</a>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-lg);">
+                    <div class="text-muted" style="font-size: 0.85rem;">🇩🇪 German</div>
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ "%.1f"|format(weekly_hours['German']) }}</div>
+                    <p class="text-muted" style="margin: 0; font-size: 0.85rem;">/ 14 hours</p>
+                </div>
+
+                <div style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-lg);">
+                    <div class="text-muted" style="font-size: 0.85rem;">📚 Thesis</div>
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ "%.1f"|format(weekly_hours['Thesis']) }}</div>
+                    <p class="text-muted" style="margin: 0; font-size: 0.85rem;">/ 24 hours</p>
+                </div>
+
+                <div style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-lg);">
+                    <div class="text-muted" style="font-size: 0.85rem;">🇬🇧 English</div>
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ "%.1f"|format(weekly_hours['English']) }}</div>
+                    <p class="text-muted" style="margin: 0; font-size: 0.85rem;">/ 16 hours</p>
+                </div>
+
+                <div style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-lg);">
+                    <div class="text-muted" style="font-size: 0.85rem;">👤 Personal</div>
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ "%.1f"|format(weekly_hours['Personal']) }}</div>
+                    <p class="text-muted" style="margin: 0; font-size: 0.85rem;">hours</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Today's Schedule</div>
+                <a href="{{ url_for('schedule.view_schedule') }}" class="text-primary">View Week →</a>
+            </div>
+
+            <div class="flex flex-column gap-md">
+                {% if today_schedules %}
+                    {% for schedule in today_schedules[:5] %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid {{ schedule.category.color }};">
+                        <div>
+                            <div style="font-weight: 500;">{{ schedule.title }}</div>
+                            <div class="text-muted" style="font-size: 0.85rem;">{{ schedule.start_time }} - {{ schedule.end_time }}</div>
+                        </div>
+                        <span class="badge" style="background: rgba({{ schedule.category.color }}, 0.2); color: {{ schedule.category.color }};">{{ schedule.category.name }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No scheduled sessions for today</p>
+                    <a href="{{ url_for('schedule.view_schedule') }}" class="btn btn-primary">Plan Today</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Tasks & Upcoming -->
+    <div class="grid grid-2">
+        <!-- Today's Tasks -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📋 Today's Tasks</div>
+                <a href="{{ url_for('tasks.tasks_list') }}" class="text-primary">View All →</a>
+            </div>
+
+            <div class="flex flex-column gap-md">
+                {% if today_tasks %}
+                    {% for task in today_tasks[:5] %}
+                    <div class="card" style="cursor: pointer; transition: var(--transition);" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <div class="flex-between">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 500; margin-bottom: 0.5rem;">{{ task.title }}</div>
+                                <div class="flex gap-sm">
+                                    <span class="badge" style="background: rgba({{ task.category.color }}, 0.2); color: {{ task.category.color }};">{{ task.category.name }}</span>
+                                    <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-small btn-success" onclick="fetch('/tasks/{{ task.id }}/complete', {method: 'POST'}).then(() => location.reload())">✓</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No tasks due today</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Tasks -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Upcoming</div>
+            </div>
+
+            <div class="flex flex-column gap-md">
+                {% if upcoming_tasks %}
+                    {% for task in upcoming_tasks[:5] %}
+                    <div style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                        <div style="font-weight: 500; margin-bottom: 0.25rem;">{{ task.title }}</div>
+                        <div class="text-muted" style="font-size: 0.85rem;">
+                            <strong>Due:</strong> {{ task.due_date.strftime('%a, %b %d') if task.due_date else 'No due date' }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No upcoming tasks</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Productivity Tips -->
+    <div class="card mt-lg">
+        <h3>💡 Daily Tips</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+            <div style="padding: 1rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1)); border-radius: var(--radius-lg);">
+                <strong>Focus Sessions</strong>
+                <p style="margin: 0.5rem 0 0; color: var(--text-secondary); font-size: 0.95rem;">Use the Pomodoro technique for better concentration</p>
+            </div>
+            <div style="padding: 1rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(10, 130, 100, 0.1)); border-radius: var(--radius-lg);">
+                <strong>Review Flashcards</strong>
+                <p style="margin: 0.5rem 0 0; color: var(--text-secondary); font-size: 0.95rem;">Spend 15 minutes reviewing due cards for better retention</p>
+            </div>
+            <div style="padding: 1rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1)); border-radius: var(--radius-lg);">
+                <strong>Track Progress</strong>
+                <p style="margin: 0.5rem 0 0; color: var(--text-secondary); font-size: 0.95rem;">Update your goals regularly to stay motivated</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Refresh dashboard data every 5 minutes
+    setInterval(() => {
+        location.reload();
+    }, 5 * 60 * 1000);
+</script>
+{% endblock %}

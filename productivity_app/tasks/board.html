@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks - Kanban Board{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="flex-between mb-lg">
+        <h1>Tasks Kanban Board</h1>
+        <a href="{{ url_for('tasks.create_task') }}" class="btn btn-primary">+ New Task</a>
+    </div>
+
+    <!-- Filter options -->
+    <div class="card mb-lg">
+        <div class="flex gap-md" style="flex-wrap: wrap;">
+            <input type="text" placeholder="Search tasks..." style="flex: 1; min-width: 200px;">
+            <select id="category-filter" style="min-width: 150px;">
+                <option value="">All Categories</option>
+                {% for category in all_categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="priority-filter" style="min-width: 150px;">
+                <option value="">All Priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="kanban-board">
+        <!-- To Do Column -->
+        <div class="kanban-column" data-status="todo">
+            <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                    <span>📌</span>
+                    <span>To Do</span>
+                    <span style="background: var(--bg-tertiary); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">{{ tasks_by_status.todo|length }}</span>
+                </div>
+            </div>
+            {% for task in tasks_by_status.todo %}
+            <div class="kanban-card" data-task-id="{{ task.id }}" draggable="true">
+                <div class="kanban-card-title">{{ task.title }}</div>
+                {% if task.description %}
+                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 0.5rem;">{{ task.description[:100] }}...</p>
+                {% endif %}
+                <div class="flex gap-sm" style="margin-bottom: 0.5rem;">
+                    <span class="badge" style="background: rgba({{ task.category.color }}, 0.2); color: {{ task.category.color }};">{{ task.category.name }}</span>
+                    <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+                </div>
+                {% if task.estimated_hours %}
+                <div class="text-muted" style="font-size: 0.85rem;">⏱️ {{ task.estimated_hours }}h</div>
+                {% endif %}
+                <div class="kanban-card-meta">
+                    {% if task.due_date %}
+                    <span>{{ task.due_date.strftime('%m/%d') }}</span>
+                    {% else %}
+                    <span>No due date</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="kanban-column" data-status="in_progress">
+            <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                    <span>🚀</span>
+                    <span>In Progress</span>
+                    <span style="background: var(--bg-tertiary); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">{{ tasks_by_status.in_progress|length }}</span>
+                </div>
+            </div>
+            {% for task in tasks_by_status.in_progress %}
+            <div class="kanban-card" data-task-id="{{ task.id }}" draggable="true">
+                <div class="kanban-card-title">{{ task.title }}</div>
+                {% if task.description %}
+                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 0.5rem;">{{ task.description[:100] }}...</p>
+                {% endif %}
+                <div class="flex gap-sm" style="margin-bottom: 0.5rem;">
+                    <span class="badge" style="background: rgba({{ task.category.color }}, 0.2); color: {{ task.category.color }};">{{ task.category.name }}</span>
+                    <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+                </div>
+                {% if task.estimated_hours %}
+                <div class="text-muted" style="font-size: 0.85rem;">⏱️ {{ task.estimated_hours }}h</div>
+                {% endif %}
+                <div class="kanban-card-meta">
+                    {% if task.due_date %}
+                    <span>{{ task.due_date.strftime('%m/%d') }}</span>
+                    {% else %}
+                    <span>No due date</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Completed Column -->
+        <div class="kanban-column" data-status="completed">
+            <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                    <span>✅</span>
+                    <span>Completed</span>
+                    <span style="background: var(--bg-tertiary); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">{{ tasks_by_status.completed|length }}</span>
+                </div>
+            </div>
+            {% for task in tasks_by_status.completed %}
+            <div class="kanban-card" data-task-id="{{ task.id }}" draggable="true" style="opacity: 0.7;">
+                <div class="kanban-card-title" style="text-decoration: line-through;">{{ task.title }}</div>
+                <div class="text-muted" style="font-size: 0.85rem;">✓ Done</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Delayed Column -->
+        <div class="kanban-column" data-status="delayed">
+            <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                    <span>⏰</span>
+                    <span>Delayed</span>
+                    <span style="background: var(--bg-tertiary); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">{{ tasks_by_status.delayed|length }}</span>
+                </div>
+            </div>
+            {% for task in tasks_by_status.delayed %}
+            <div class="kanban-card" data-task-id="{{ task.id }}" draggable="true" style="border-left: 3px solid var(--danger);">
+                <div class="kanban-card-title">{{ task.title }}</div>
+                {% if task.description %}
+                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 0.5rem;">{{ task.description[:100] }}...</p>
+                {% endif %}
+                <div class="flex gap-sm" style="margin-bottom: 0.5rem;">
+                    <span class="badge" style="background: rgba({{ task.category.color }}, 0.2); color: {{ task.category.color }};">{{ task.category.name }}</span>
+                    <span class="badge badge-danger">DELAYED</span>
+                </div>
+                <div class="kanban-card-meta">
+                    {% if task.due_date %}
+                    <span style="color: var(--danger);">📅 {{ task.due_date.strftime('%m/%d') }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .kanban-column.drag-over {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: var(--primary);
+    }
+</style>
+
+{% endblock %}
